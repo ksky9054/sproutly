@@ -13,7 +13,7 @@ partial class Garden
 {
     static string Translate(string s)
     {
-        return s.Replace("Посажено семян ", "Seeds planted ").Replace("Выбери семена на пустой клетке", "Select seeds on an empty tile").Replace("Приблизь камеру и проверь поле", "Zoom in and check the field").Replace("Проверь семена", "Check seeds").Replace("Для сбора нажми F8 в Discord.", "Press F8 in Discord to harvest.").Replace("Не видно границ полей", "Cannot identify field boundaries").Replace("Шаг сетки ", "Grid spacing ").Replace(" пикс.", " px").Replace("Укажите нижний правый угол грядки.", "Select the bottom right corner.").Replace("Не вижу грядку. Проверьте сетку.", "Field not found. Check the grid.").Replace("Потеряна сетка", "Grid lost").Replace("Цель закрыта. Проверьте грядку.", "Target obscured. Check the field.").Replace("Не удалось дойти до №", "Could not reach #").Replace("Не вижу нужную клетку. Проверьте сетку.", "Tile not found. Check the grid.").Replace("Возврат", "Return").Replace("Счётчик", "Counter").Replace("Кнопка", "Button").Replace("Сумка", "Bag").Replace("Продажа урожая. Клетка ", "Selling crops. Tile ").Replace("Нет кнопки продажи", "Sell button missing").Replace("Проверьте продажу или снимок", "Check the sale or photo").Replace("Возвращаюсь на клетку ", "Returning to tile ").Replace("В саду F8, клетка ", "Press F8 in garden, tile ").Replace("Иду на первую клетку", "Moving to tile #1").Replace("Встаньте на грядку", "Stand on a field").Replace("Иду к растению №", "Moving to plant #").Replace("Поле ", "Field ").Replace("Клетка ", "Tile ").Replace(" из ", " of ").Replace("Открываю камеру", "Opening camera").Replace("Проверьте камеру вручную.", "Check the camera.").Replace("Проверяю снимок", "Checking photo").Replace("Проверьте снимок перед сбором.", "Check the photo before picking.").Replace("Удерживаю пробел на клетке ", "Holding Space on tile ").Replace("Фотографирую новый плод", "Taking a crop photo").Replace("Проверьте журнал и снимок.", "Check the journal and photo.").Replace("Проверьте сумку", "Check bag").Replace("F8 далее", "F8 to resume").Replace("Пауза перед обратным проходом", "Waiting for the next pass").Replace("Остановлено. Проверьте позицию.", "Stopped. Check position.").Replace("Остановлено", "Stopped").Replace("Нет видимых растений", "No visible crops").Replace("Скрыто", "Hidden").Replace("Клеток:", "Tiles").Replace("Нажатий:", "Actions").Replace("Продаж:", "Sales").Replace("Нажатие выполнено", "Action completed").Replace("Нет кнопки сбора", "No harvest button").Replace("Перейдите в приложение Discord.", "Switch to Discord.").Replace("Размер участка не больше 10x10.", "Maximum field size is 10x10.").Replace("Запуск", "Starting").Replace("Ошибка ввода. Сбор остановлен.", "Input error. Harvest stopped.");
+        return s.Replace("Нет видимых пустых клеток","No visible empty tiles").Replace("Выбери семена в сумке","Select seeds in the bag").Replace("Иду на пустую клетку №","Moving to empty tile #").Replace("Шаг вправо","Step right").Replace("Сбор не подтверждён","Harvest unconfirmed").Replace("Удерживаю сбор","Holding to harvest").Replace("Открой Magic Garden", "Open Magic Garden").Replace("Посажено семян ", "Seeds planted ").Replace("Выбери семена на пустой клетке", "Select seeds on an empty tile").Replace("Приблизь камеру и проверь поле", "Zoom in and check the field").Replace("Проверь семена", "Check seeds").Replace("Для сбора нажми F8 в Discord.", "Press F8 in Discord to harvest.").Replace("Не видно границ полей", "Cannot identify field boundaries").Replace("Шаг сетки ", "Grid spacing ").Replace(" пикс.", " px").Replace("Укажите нижний правый угол грядки.", "Select the bottom right corner.").Replace("Не вижу грядку. Проверьте сетку.", "Field not found. Check the grid.").Replace("Потеряна сетка", "Grid lost").Replace("Цель закрыта. Проверьте грядку.", "Target obscured. Check the field.").Replace("Не удалось дойти до №", "Could not reach #").Replace("Не вижу нужную клетку. Проверьте сетку.", "Tile not found. Check the grid.").Replace("Возврат", "Return").Replace("Счётчик", "Counter").Replace("Кнопка", "Button").Replace("Сумка", "Bag").Replace("Продажа урожая. Клетка ", "Selling crops. Tile ").Replace("Нет кнопки продажи", "Sell button missing").Replace("Проверьте продажу или снимок", "Check the sale or photo").Replace("Возвращаюсь на клетку ", "Returning to tile ").Replace("В саду F8, клетка ", "Press F8 in garden, tile ").Replace("Иду на первую клетку", "Moving to tile #1").Replace("Встаньте на грядку", "Stand on a field").Replace("Иду к растению №", "Moving to plant #").Replace("Поле ", "Field ").Replace("Клетка ", "Tile ").Replace(" из ", " of ").Replace("Открываю камеру", "Opening camera").Replace("Проверьте камеру вручную.", "Check the camera.").Replace("Проверяю снимок", "Checking photo").Replace("Проверьте снимок перед сбором.", "Check the photo before picking.").Replace("Удерживаю пробел на клетке ", "Holding Space on tile ").Replace("Фотографирую новый плод", "Taking a crop photo").Replace("Проверьте журнал и снимок.", "Check the journal and photo.").Replace("Проверьте сумку", "Check bag").Replace("F8 далее", "F8 to resume").Replace("Пауза перед обратным проходом", "Waiting for the next pass").Replace("Остановлено. Проверьте позицию.", "Stopped. Check position.").Replace("Остановлено", "Stopped").Replace("Нет видимых растений", "No visible crops").Replace("Скрыто", "Hidden").Replace("Клеток:", "Tiles").Replace("Нажатий:", "Actions").Replace("Продаж:", "Sales").Replace("Нажатие выполнено", "Action completed").Replace("Нет кнопки сбора", "No harvest button").Replace("Перейдите в приложение Discord.", "Switch to Discord.").Replace("Размер участка не больше 10x10.", "Maximum field size is 10x10.").Replace("Запуск", "Starting").Replace("Ошибка ввода. Сбор остановлен.", "Input error. Harvest stopped.");
     }
 
     static bool english;
@@ -266,7 +266,11 @@ partial class Garden
         using (var p = Round(0, 0, 39, 26, 9))
             l.Region = new Region(p);
         l.TextAlign = ContentAlignment.MiddleCenter;
-        Caption(a, b, x + 44, y, 126, 9, false, paper, pine);
+        var text = Caption(a, b, x + 44, y, 126, 9, false, paper, pine);
+        if (k == 8 || k == 6 || k == 7 || k == 9 || k == 10)
+            ConnectAction(l,text,k-6);
+        else if(k==2 || k==5)
+            ConnectAction(l,text,7+k-2);
     }
 
     string raw = "";
@@ -274,6 +278,7 @@ partial class Garden
     {
         set
         {
+            if (value != raw) TraceRun(value);
             raw = value;
             status.Text = seedView && value.StartsWith("Для сбора нажми") ? (english ? "Press Ctrl + F8 to start planting" : "Нажми Ctrl + F8 для посадки") : english ? Translate(value) : value;
         }
@@ -435,8 +440,8 @@ partial class Garden
         Caption("Сажаем выбранные семена на текущем поле", "Plant selected seeds on the current field", 34, 140, 494, 10, true, paper, pine);
         Caption("Без покупки семян, продажи или ускорения роста", "No buying, selling or boosting", 34, 169, 494, 10, false, paper, pine);
         Caption("ПОРЯДОК ПОСАДКИ", "PLANTING STEPS", 54, 228, 197, 10, true, paper, pine);
-        Caption("1. Встань на пустую клетку и выбери семена в сумке.", "1. Stand on an empty tile and select seeds in the bag.", 34, 258, 506, 10, false, paper, pine);
-        Caption("2. Когда появится кнопка посадки, нажми Ctrl + F8.", "2. Press Ctrl + F8 when the plant button appears.", 34, 289, 506, 10, false, paper, pine);
+        Caption("1. Встань на грядку и выбери семена в сумке.", "1. Stand on the field and select seeds in the bag.", 34, 258, 506, 10, false, paper, pine);
+        Caption("2. Ctrl + F8 найдёт ближайшие свободные клетки.", "2. Ctrl + F8 finds the nearest empty tiles.", 34, 289, 506, 10, false, paper, pine);
         seedLimit = Input("Лимит семян", "Seed limit", 32, 326, 1, 100, 10);
         Caption("За один запуск", "Per run", 304, 326, 204, 9, true, paper, pine);
         Caption("КЛАВИШИ ПОСАДКИ", "PLANTING KEYS", 54, 382, 197, 10, true, paper, pine);
@@ -456,7 +461,8 @@ partial class Garden
             string key = i == 0 ? "Ctrl + F6" : i == 1 ? "Ctrl + F8" : "F9";
             var l = Caption(key, key, 34, 417 + i * 35, 96, 10, true, C(0x2877ad), Color.White);
             l.TextAlign = ContentAlignment.MiddleCenter;
-            Caption(a[i], b[i], 146, 417 + i * 35, 376, 10, false, paper, pine);
+            var text = Caption(a[i], b[i], 146, 417 + i * 35, 376, 10, false, paper, pine);
+            ConnectAction(l,text,i==0 ? 5 : i==1 ? 6 : 3);
         }
 
         for (int i = start; i < Controls.Count; i++)

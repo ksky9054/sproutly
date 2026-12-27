@@ -22,7 +22,12 @@ Sproutly takes photos of new crops for the journal. When the bag reaches 100/100
 
 ## Planting
 
-Stand on an empty tile and select seeds in the bag. Set the seed limit on the Planting tab. When the Plant button appears, press Ctrl + F6 to plant once or Ctrl + F8 to plant on empty tiles in the current field.
+Select seeds in the bag and start anywhere on the field. Press Ctrl + F6 to plant once or Ctrl + F8 to plant up to the limit on the Planting tab. Sproutly moves directly to the nearest visible patch of bare soil and checks for the Plant button. It can miss tiles hidden by the character or game controls. Zoom out if part of the bed is off screen.
+
+## Planned fixes
+
+- Pause field tracking while the camera is open and resume after the photo. For now, close the camera and press F8 if the route stops.
+- Improve hold detection on gold and rainbow crops. A missed pick can stop a run.
 
 ## How button recognition works
 
@@ -30,7 +35,7 @@ Starting with 1.1.0, Sproutly checks button text against built-in samples. These
 
 English prompts have been tested on sample images. Button text and placement may differ in the game. Try planting one seed with Ctrl + F6 before starting a full run.
 
-Sproutly can miss crops hidden behind your character. Rainbow harvesting and planting several seeds in a row still need testing in the game. Only use Sproutly where automation is allowed.
+Sproutly can miss crops hidden behind your character. Rainbow harvesting still needs verification in the game. Only use Sproutly where automation is allowed.
 
 ## Hotkeys
 

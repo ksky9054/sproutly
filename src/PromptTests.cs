@@ -47,7 +47,7 @@ partial class SafeCollect
                 if (LabelTest(Prompt.SellCrops,text,198,37)) return 62;
             if (LabelTest(Prompt.Plant,"Buy",104,34) || LabelTest(Prompt.Plant,"Plant 5",104,34)) return 63;
             if (!LabelTest(Prompt.FullBag,"Bag is full",224,29) || !LabelTest(Prompt.FullBag,"Больше не унести",224,29)) return 64;
-            if (!LabelTest(Prompt.Count,"100",33,15) || LabelTest(Prompt.Count,"99",33,15)) return 65;
+            if (!LabelTest(Prompt.Count,"100",33,15) || !LabelTest(Prompt.Count,"101",33,15) || LabelTest(Prompt.Count,"99",33,15)) return 65;
         }
         return 0;
     }

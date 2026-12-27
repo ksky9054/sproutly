@@ -99,7 +99,12 @@ partial class Garden
             {
                 TextRenderer.DrawText(g, key, f, new Rectangle(13, 13, 94, 44), C(shade), flags | TextFormatFlags.HorizontalCenter);
                 TextRenderer.DrawText(g, "SPROUTLY", sm, new Rectangle(124, 11, 179, 19), C(0xffcc79), flags);
-                TextRenderer.DrawText(g, caption, f, new Rectangle(123, 29, 186, 29), Color.White, flags | TextFormatFlags.EndEllipsis);
+                if(TextRenderer.MeasureText(g,caption,f,Size.Empty,flags).Width<=182)
+                    TextRenderer.DrawText(g, caption, f, new Rectangle(123, 29, 186, 29), Color.White, flags);
+                else
+                    using(var body=new Font("Segoe UI",9,FontStyle.Bold))
+                        TextRenderer.DrawText(g,caption,body,new Rectangle(123,28,181,36),Color.White,
+                            TextFormatFlags.WordBreak | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis);
             }
         }
     }

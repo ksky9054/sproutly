@@ -43,6 +43,7 @@ partial class Garden
                     streak = 0;
             }
 
+            TraceRun("plant mid "+mid+" learn "+learn);
             if (mid < 25 || mid + 20 >= b.Height)
             {
                 issue = ". Нет кнопки";
@@ -53,6 +54,7 @@ partial class Garden
             {
                 if (!SafeCollect.ReadWhite(t, Prompt.Plant))
                 {
+                    TraceRun("unrecognized plant label");
                     issue = ". Нет кнопки";
                     return false;
                 }
@@ -85,75 +87,108 @@ partial class Garden
         }
     }
 
-    static bool Plank(Color q)
+    // Empty soil stays nearly uniform even under rain. Reject bright,
+    // green or blue details, including the small tips of new seedlings.
+    static bool BareSoil(byte[] image,int stride,int x,int y,double pitch)
     {
-        return q.R > 155 && q.G > 90 && q.R > q.G + 31 && q.G > q.B + 53 && q.B < 95;
-    }
-
-    static int Bank(int[] v, int pos, int sign, int scale)
-    {
-        if (pos < scale || pos >= v.Length - scale)
-            return 0;
-        int score = 0;
-        for (int i = 2; i < scale; i += 2)
-            score += v[pos + sign * i] - v[pos - sign * i];
-        return score;
-    }
-
-    bool SeedTile(out Point tile)
-    {
-        tile = Point.Empty;
-        if (!SetCenter())
+        int pad=(int)(pitch*.34), n=0, other=0, foliage=0;
+        if(pad<5 || x<pad || y<pad || x+pad>=stride || y+pad>=image.Length/4/stride)
             return false;
-        if (sy > 178)
-            return Locate(out tile);
-        using (var b = Cut(-530, -320, 1060, 450))
-        {
-            int[] x = new int[1060], y = new int[450];
-            for (int j = 0; j < 450; j += 2)
-                for (int i = 0; i < 1060; i += 2)
-                    if (Plank(b.GetPixel(i, j)))
-                    {
-                        x[i]++;
-                        x[i + 1]++;
-                        y[j]++;
-                        y[j + 1]++;
-                    }
-
-            int best = 0;
-            for (int span = 187; span <= 500; span++)
+        for(int j=-pad;j<=pad;j++)
+            for(int i=-pad;i<=pad;i++)
             {
-                double size = span * .1;
-                int sx = 0, cx = 0;
-                for (int i = 0; i < 10; i++)
-                {
-                    int left = 530 - (int)Math.Round((i + .5) * size);
-                    int a = Bank(x, left, -1, 15), z = Bank(x, left + span, 1, 15);
-                    int s = a + z + Math.Min(a, z);
-                    if (s > sx)
-                    {
-                        sx = s;
-                        cx = i;
-                    }
-                }
-
-                if (sx < 510)
-                    continue;
-                for (int j = 0; j < 10; j++)
-                {
-                    int top = sy + 146 - (int)Math.Round((j + .5) * size);
-                    int a = Bank(y, top, -1, 15), z = Bank(y, top + span, 1, 15);
-                    int s = sx + a + z + Math.Min(a, z);
-                    if (Math.Max(a, z) > 185 && s > best)
-                    {
-                        best = s;
-                        tile = new Point(cx, j);
-                    }
-                }
+                int k=4*((y+j)*stride+x+i);
+                int r=image[k+2],g=image[k+1],b=image[k];
+                n++;
+                if(g>r+6 || b>r+12 || (g>124 && r>170) || (r>171 && r-g>75))
+                    foliage++;
+                if(r<35 || r>166 || g>124 || b>105 || r+4<g || g+7<b) other++;
             }
+        // Young trees can have a bare trunk and just a few leaves at the top.
+        int tips=0;
+        for(int j=Math.Max(0,y-(int)(pitch*.55));j<y-pad;j++)
+            for(int i=x-pad/2;i<=x+pad/2;i++)
+            {
+                int k=4*(j*stride+i);
+                if(image[k+1]>image[k+2]+13 && image[k+1]>image[k]+12) tips++;
+            }
+        if(tips>Math.Max(5,n/55)) return false;
+        return other*100<n*12 && foliage*100<n*3;
+    }
 
-            return best > 950;
+    // Selected hotbar cards have a dashed white border. Remember the slot
+    // throughout the run, including on occupied tiles that hide Plant.
+    Color slotIcon;
+    static Color SlotIcon(Bitmap bar,int slot)
+    {
+        int red=0,green=0,blue=0;
+        for(int y=32;y<=40;y++)
+            for(int x=33+76*slot;x<=41+76*slot;x++)
+            {
+                Color c=bar.GetPixel(x,y);
+                red+=c.R; green+=c.G; blue+=c.B;
+            }
+        return Color.FromArgb(red/81,green/81,blue/81);
+    }
+
+    static bool SameSeed(Color a,Color b)
+    {
+        return Math.Abs(a.R-b.R)+Math.Abs(a.G-b.G)+Math.Abs(a.B-b.B)<110;
+    }
+
+    int SelectedSlot(bool learn=false)
+    {
+        if(!SetCenter()) return -1;
+        using(var b=Cut(-272,bagY-worldY+12,553,76))
+        {
+            int best=0, slot=-1;
+            for(int n=0;n<7;n++)
+            {
+                int cx=37+76*n, score=0;
+                for(int d=-22;d<=22;d++)
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        for(int offset=26;offset<=33;offset++)
+                        {
+                            Color c=b.GetPixel(cx+side*offset,36+d);
+                            if(c.R>115 && c.G>105 && c.B>97 && Math.Abs(c.R-c.B)<65)
+                            {
+                                score++;
+                                break;
+                            }
+                        }
+                    }
+                if(score>best && score>=22) { slot=n; best=score; }
+            }
+            if(slot>=0)
+            {
+                Color icon=SlotIcon(b,slot);
+                if(learn) slotIcon=icon;
+                else if(!SameSeed(slotIcon,icon)) return -1;
+            }
+            TraceRun("seed slot "+slot+" score="+best);
+            return slot;
         }
+    }
+
+    bool NextEmpty(Point here,bool[,] visited,out Point dest)
+    {
+        int best=int.MaxValue;
+        dest=here;
+        for(int row=0;row<10;row++)
+            for(int col=0;col<10;col++)
+            {
+                if(visited[col,row]) continue;
+                var tile=new Point(col,row);
+                int dx=(int)Math.Round((col-here.X)*cell);
+                int dy=Foot+(int)Math.Round((row-here.Y)*cell);
+                int x=lastX+(int)((col+.5)*cell),y=lastY+(int)((row+.5)*cell);
+                if(tile==here || (dx==0 && row==here.Y-1) || !VisibleTile(x,y) ||
+                    !ClearTile(dx,dy) || !BareSoil(pixels,frame.Width,x,y,cell)) continue;
+                int cost=Distance(here,tile)*120+Number(tile);
+                if(cost<best) { best=cost; dest=tile; }
+            }
+        return best<int.MaxValue;
     }
 
     static Point At(int index)
@@ -167,89 +202,94 @@ partial class Garden
         planted = 0;
         grid.Hide();
         yield return 280;
-        if (!PlantButton(true))
-        {
-            Stop("Выбери семена на пустой клетке");
-            yield break;
-        }
-
-        Point here = Point.Empty;
-        bool mapped = SeedTile(out here);
-        if (!single && !mapped)
+        seedMark=null;
+        int slot=SelectedSlot(true);
+        bool available=PlantButton(true);
+        Point here=Point.Empty;
+        bool mapped=Locate(out here);
+        int field=mapped ? Which() : 0;
+        if ((!single || !available) && (!mapped || field==0))
         {
             Stop("Приблизь камеру и проверь поле");
             yield break;
         }
 
-        int origin = Number(here) - 1, miss = 0;
-        for (int k = 0; k < 100; k++)
+        bool[,] visited=new bool[10,10];
+        for(int step=0;step<100;step++)
         {
-            Point dest = At((origin + k) % 100);
-            for (int m = 0; here != dest; m++)
+            if (available)
             {
-                if (m >= 24 || GetForegroundWindow() != target)
+                yield return 90;
+                if ((slot>=0 && SelectedSlot()!=slot) || !PlantButton(false) ||
+                    !ClickAt(-25,sy))
                 {
-                    Stop("Потеряна сетка");
+                    Stop("Проверь семена");
                     yield break;
                 }
-
-                byte key = Direction(here, dest);
-                Point next = new Point(here.X + (key == 37 ? -1 : key == 39 ? 1 : 0), here.Y + (key == 38 ? -1 : key == 40 ? 1 : 0));
-                held = key;
-                Send(key, false);
-                yield return 55;
-                Release();
-                yield return 240;
-                bool found = false;
-                for (int t = 0; t < 6; t++)
+                yield return 650;
+                if (!SetCenter() || PlantButton(false))
                 {
-                    if (SeedTile(out here) && here == next)
+                    Stop("Проверь семена");
+                    yield break;
+                }
+                planted++;
+                Note="Посажено семян "+planted+(mapped?"    №"+Number(here):"");
+                if(single || planted>=seedLimit.Value) yield break;
+            }
+
+            if(slot>=0 && SelectedSlot()!=slot) yield break;
+            Point current,dest;
+            if(!Locate(out current) || current!=here || Which()!=field)
+            {
+                Stop("Потеряна сетка");
+                yield break;
+            }
+            visited[here.X,here.Y]=true;
+            if(!NextEmpty(here,visited,out dest))
+            {
+                if(planted==0) Stop("Нет видимых пустых клеток");
+                yield break;
+            }
+            Note="Иду на пустую клетку №"+Number(dest);
+            int dx=(int)Math.Round((dest.X-here.X)*cell);
+            int dy=Foot+(int)Math.Round((dest.Y-here.Y)*cell);
+            if(!Header() || !ClickAt(dx,dy))
+            {
+                Stop("Цель закрыта. Проверьте грядку.");
+                yield break;
+            }
+            yield return 250;
+            bool arrived=false;
+            for(int t=0;t<40;t++)
+            {
+                if(Locate(out current) && current==dest && Which()==field)
+                {
+                    yield return 135;
+                    if(Locate(out current) && current==dest && Which()==field)
                     {
-                        found = true;
+                        arrived=true;
                         break;
                     }
-
-                    yield return 110;
                 }
-
-                if (!found)
+                yield return 85;
+            }
+            if(!arrived)
+            {
+                Stop("Не удалось дойти до №"+Number(dest));
+                yield break;
+            }
+            here=dest;
+            available=PlantButton(seedMark==null);
+            if(!available)
+            {
+                yield return 180;
+                available=PlantButton(seedMark==null);
+                if (!available && slot<0)
                 {
-                    Stop("Потеряна сетка");
+                    Stop("Выбери семена в сумке");
                     yield break;
                 }
             }
-
-            Note = "Посажено семян " + planted + "    " + (k + 1) + "/100";
-            if (!PlantButton(false))
-            {
-                if (++miss >= 100)
-                    yield break;
-                continue;
-            }
-
-            yield return 90;
-            if (!PlantButton(false) || GetForegroundWindow() != target || !ClickAt(-25, sy))
-            {
-                Stop("Проверь семена");
-                yield break;
-            }
-
-            yield return 650;
-            if (PlantButton(false))
-            {
-                Stop("Проверь семена");
-                yield break;
-            }
-
-            planted++;
-            if (single)
-            {
-                Stop("Посажено семян " + planted + (mapped ? "    №" + Number(here) : ""));
-                yield break;
-            }
-
-            if (planted >= seedLimit.Value)
-                yield break;
         }
     }
 }

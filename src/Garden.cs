@@ -59,7 +59,8 @@ partial class Garden : Form
         Rect r;
         if (!GetWindowRect(target, out r))
             return false;
-        int width = r.r - r.l, height = r.b - r.t, left = r.l + width / 4, top = r.t + height / 2;
+        if (!SetCenter()) return false;
+        int width = 900, height = 750, left = center.X-270, top = center.Y + ActionY - 95;
         using (var b = new Bitmap(width * 3 / 5, height / 3))
         {
             using (var gr = Graphics.FromImage(b))
@@ -155,44 +156,31 @@ partial class Garden : Form
     bool Ready()
     {
         ordinary = Point.Empty;
-        Rect r;
-        if (!GetWindowRect(target, out r))
-            return false;
-        int width = r.r - r.l, height = r.b - r.t;
-        if (width < 300 || height < 300)
-            return false;
-        using (var b = new Bitmap(width / 2, height / 2))
+        if (!SetCenter()) return false;
+        using (var b = Cut(-155, ActionY-32, 310, 64))
         {
-            using (var gr = Graphics.FromImage(b))
-                gr.CopyFromScreen(r.l + width / 4, r.t + height * 4 / 10, 0, 0, b.Size);
-            for (int y = 0; y < b.Height - 16; y += 6)
+            for (int y=4; y<=19; y+=3)
             {
-                int streak = 0;
-                for (int x = 0; x < b.Width; x += 4)
+                int start=-1;
+                for (int x=0;x<b.Width;x++)
                 {
-                    Color c = b.GetPixel(x, y);
-                    if (c.R > 80 && c.R < 189 && c.G < 65 && c.B > 120 && c.B > c.R + 15)
+                    Color c=b.GetPixel(x,y);
+                    if (c.R>77 && c.R<189 && c.G<65 && c.B>120 && c.B>c.R+15)
                     {
-                        if (++streak >= 17 && Math.Abs(y + height * 4 / 10 - height / 2 - 220) < 12 && Math.Abs(x + width / 4 - width / 2 - 216) < 110)
-                        {
-                            var d = b.GetPixel(x - 4, y + 14);
-                            if (d.R > 75 && d.G < 70 && d.B > d.R + 10)
-                            {
-                                int end = x;
-                                while (end < b.Width && b.GetPixel(end, y).G < 65 && b.GetPixel(end, y).B > 120)
-                                    end++;
-                                if (end - x + 68 >= 125 && end - x + 68 <= 160 && end + 38 < b.Width && y + 34 < b.Height && CameraNear(b, end + 25, y + 19))
-                                    ordinary = new Point(r.l + width / 4 + end + 25, r.t + height * 4 / 10 + y + 19);
-                                return true;
-                            }
-                        }
+                        if (start<0) start=x;
+                        continue;
                     }
-                    else
-                        streak = 0;
+                    int len = start<0 ? 0 : x-start;
+                    start=-1;
+                    if (len<92 || len>165 || Math.Abs(x-len/2-155)>38) continue;
+                    Color baseColor=b.GetPixel(x-14,y+32);
+                    if (baseColor.G>=70 || baseColor.B<baseColor.R+10) continue;
+                    if (x+38<b.Width && CameraNear(b,x+25,y+19))
+                        ordinary=new Point(center.X-155+x+25,center.Y+ActionY-32+y+19);
+                    return true;
                 }
             }
         }
-
         return false;
     }
 
@@ -374,7 +362,7 @@ partial class Garden : Form
         {
             int dir = i < player ? -1 : 1;
             double peak = Edge(profile, i, dir);
-            if (peak < 29 || peak < Edge(profile, i - 1, dir) || peak <= Edge(profile, i + 1, dir))
+            if (peak < 19 || peak < Edge(profile, i - 1, dir) || peak <= Edge(profile, i + 1, dir))
                 continue;
             if (dir < 0)
                 starts.Add(i);
@@ -403,10 +391,13 @@ partial class Garden : Form
                     score *= .25;
                 score /= 1 + span / 1500.0;
                 double offset = (player - a) / pitch;
-                if (Math.Abs(offset - Math.Floor(offset) - .5) > .24)
-                    score *= .74;
+                if (Math.Abs(offset - Math.Floor(offset) - .5) > .23)
+                    score *= .12;
+                int plank=(int)Math.Round(pitch);
+                if (Edge(profile,a-plank,1)>19) score*=1.6;
+                if (Edge(profile,b+plank,-1)>19) score*=1.6;
                 if (Math.Abs(previous - span) < 5)
-                    score *= 1.08;
+                    score *= 1.30;
                 if (score > best)
                 {
                     best = score;
@@ -447,52 +438,46 @@ partial class Garden : Form
     bool Detect(Rect r, out int left, out int top)
     {
         left = top = 0;
-        int width = r.r - r.l, height = r.b - r.t;
-        int px = width / 2 + 216, py = height / 2 + 27;
-        int x0 = Math.Max(0, px - 1040), y0 = Math.Max(0, py - 385);
-        int ww = Math.Min(width - x0, 2080), hh = Math.Min(height - y0, 760);
-        if (ww < 400 || hh < 300)
-            return false;
-        if (frame == null || frame.Width != ww || frame.Height != hh)
-        {
-            if (frame != null)
-                frame.Dispose();
-            frame = new Bitmap(ww, hh, System.Drawing.Imaging.PixelFormat.Format32bppRgb);
-            pixels = new byte[ww * hh * 4];
-            xs = new int[ww];
-            ys = new int[hh];
-            tracking = false;
-        }
-
-        using (var g = Graphics.FromImage(frame))
-            g.CopyFromScreen(r.l + x0, r.t + y0, 0, 0, frame.Size);
-        var bits = frame.LockBits(new Rectangle(0, 0, ww, hh), System.Drawing.Imaging.ImageLockMode.ReadOnly, frame.PixelFormat);
-        try
-        {
-            Marshal.Copy(bits.Scan0, pixels, 0, pixels.Length);
-        }
-        finally
-        {
-            frame.UnlockBits(bits);
-        }
-
+        if (!ReadHud(r,true)) return false;
+        int ww = frame.Width, hh = frame.Height;
+        int px=hudX, py=worldY, x0=0, y0=0;
         Array.Clear(xs, 0, ww);
         Array.Clear(ys, 0, hh);
-        for (int y = 0; y < hh; y++)
+        for (int y = headerY+20; y < bagY; y++)
         {
-            for (int x = y % 4; x < ww; x += 4)
+            for (int x = Math.Max(0,px-1100) + y % 4; x < Math.Min(ww,px+1100); x += 4)
             {
                 int k = 4 * (y * ww + x), red = pixels[k + 2], green = pixels[k + 1], blue = pixels[k];
-                if ((red >= 160 && green > 95 && red - green > 32 && green - blue > 47 && blue < 98) || (red >= 116 && green >= 89 && red - green > 18 && green - blue > 31 && blue >= 42 && blue < 92) || (red >= 125 && green >= 115 && Math.Abs(red - green) < 27 && green - blue > 13 && blue >= 72 && blue <= 148))
+                if (Boardwalk(red,green,blue))
                 {
-                    xs[x]++;
+                    if (Math.Abs(x-px)>215 || y<bagY-168 || y>bagY-33) xs[x]++;
                     ys[y]++;
                 }
             }
         }
 
+        // Each scanline samples one column in four. Remove the phase bias
+        // before scoring edges, especially near the action panel.
+        int sum=xs[0]+xs[1]+xs[2];
+        for (int i=0;i<ww-3;i++)
+        {
+            sum+=xs[i+3];
+            int raw=xs[i];
+            xs[i]=(sum+2)/4;
+            sum-=raw;
+        }
+        Array.Copy(xs,0,xs,2,ww-3);
         int measured = Measure(xs, px - x0, (int)Math.Round(cell * 10));
-        if (measured > 0 && Math.Abs(measured - 10 * cell) > 3)
+        if (measured>0 && Math.Abs(measured-10*cell)>5 && tracking)
+        {
+            int oldSpan=(int)Math.Round(cell*10);
+            int oldEdge=Match(xs,oldSpan,px,lastX,true,32);
+            if (oldEdge!=int.MinValue && Math.Max(Edge(xs,oldEdge,-1),Edge(xs,oldEdge+oldSpan,1))>25 &&
+                (Math.Min(Edge(xs,oldEdge,-1),Edge(xs,oldEdge+oldSpan,1))>13 ||
+                (Math.Abs(measured-oldSpan)>oldSpan*.20 && Match(ys,oldSpan,py+Foot,lastY,true,55)!=int.MinValue)))
+                measured=oldSpan;
+        }
+        if (measured > 0 && (!tracking || Math.Abs(measured - 10 * cell) > 3))
         {
             tracking = false;
             cell = measured / 10.0;
@@ -500,15 +485,16 @@ partial class Garden : Form
 
         int span = (int)Math.Round(10 * cell);
         bool use = tracking && clock.ElapsedMilliseconds - seen < 600;
-        int u = Match(xs, span, px - x0, lastX, use, 49);
-        int v = Match(ys, span, py - y0, lastY, use, 65);
+        int u = Match(xs, span, px - x0, lastX, use, 34);
+        py+=Foot;
+        int v = Match(ys, span, py - y0, lastY, use, 48);
         if (u == int.MinValue || v == int.MinValue)
         {
             tracking = false;
             return false;
         }
 
-        if (!use && (Math.Max(Edge(xs, u, -1), Edge(xs, u + span, 1)) < 35 || Math.Max(Edge(ys, v, -1), Edge(ys, v + span, 1)) < 55))
+        if (!use && (Math.Max(Edge(xs, u, -1), Edge(xs, u + span, 1)) < 21 || Math.Max(Edge(ys, v, -1), Edge(ys, v + span, 1)) < 55))
             return false;
         if (use && Math.Abs(lastX - u) <= 2)
             u = lastX;
@@ -517,6 +503,7 @@ partial class Garden : Form
         lastX = u;
         lastY = v;
         tracking = true;
+        TraceRun("grid "+u+","+v+" pitch="+cell+" pos="+((px-u)/cell)+","+((py-v)/cell)+" side="+Which());
         seen = clock.ElapsedMilliseconds;
         left = u + x0;
         top = v + y0;
@@ -525,10 +512,12 @@ partial class Garden : Form
         return true;
     }
 
+    int gridRequest=-1;
     void GridTick()
     {
         IntPtr win = GetForegroundWindow();
-        int hot = -1;
+        int hot=gridRequest;
+        gridRequest=-1;
         for (int i = 0; i < 4; i++)
         {
             bool d = GetAsyncKeyState(113 + i) != 0;
@@ -590,7 +579,7 @@ partial class Garden : Form
             grid.Invalidate();
         }
 
-        if ((run != null && kind >= 5) || selling || !enabledGrid || win != game || !GetWindowRect(game, out r))
+        if (run != null || selling || !enabledGrid || win != game || !GetWindowRect(game, out r))
         {
             if (grid.Visible)
                 grid.Hide();
@@ -617,7 +606,8 @@ partial class Garden : Form
         }
 
         var area = new Rectangle(left, top, (int)Math.Ceiling(c * cell) + 8, (int)Math.Ceiling(drows * cell) + 8);
-        Rectangle clip = Rectangle.Intersect(area, Rectangle.FromLTRB(r.l, r.t, r.r, r.b));
+        Rectangle clip = Rectangle.Intersect(area, marking ? Rectangle.FromLTRB(r.l,r.t,r.r,r.b) :
+            Rectangle.FromLTRB(r.l, r.t+headerY+20, r.r, r.t+bagY));
         if (clip.IsEmpty)
         {
             grid.Hide();
@@ -625,7 +615,7 @@ partial class Garden : Form
         }
 
         clip.Offset(-left, -top);
-        int side = Which();
+        int side = marking ? 0 : Which();
         Point aim = run != null && kind == 2 && smart.Checked && !selling ? goal : new Point(-1, -1);
         if (grid.field != side || grid.aim != aim)
         {
@@ -644,8 +634,8 @@ partial class Garden : Form
             grid.marking = marking;
             grid.Bounds = area;
             var visibleArea = new Region(clip);
-            visibleArea.Exclude(new Rectangle(r.l + (r.r - r.l) / 2 + 216 - 250 - left, r.t + (r.b - r.t) / 2 + 121 - top, 500, 174));
-            visibleArea.Exclude(new Rectangle(r.l + (r.r - r.l) / 2 + 216 + 278 - left, r.t + (r.b - r.t) / 2 + 264 - top, 80, 54));
+            visibleArea.Exclude(new Rectangle(r.l + hudX - 250 - left, r.t + bagY - 170 - top, 500, 174));
+            visibleArea.Exclude(new Rectangle(r.l + hudX + 278 - left, r.t + bagY - 34 - top, 80, 54));
             grid.Region = visibleArea;
             grid.Invalidate();
         }
@@ -688,7 +678,7 @@ partial class Garden : Form
                     core++;
             }
 
-        return core * 100 >= n * 2 && (green * 100 >= n * 6 || other * 100 >= n * 5);
+        return n > 0 && core * 100 >= n * 2 && (green * 100 >= n * 6 || other * 100 >= n * 5);
     }
 
     CheckBox duo = new Toggle
@@ -714,9 +704,9 @@ partial class Garden : Form
                     if (r + g + b < 75)
                         continue;
                     n++;
-                    if (g > 155 && b > 132 && r > 115)
+                    if ((g > 155 && b > 132 && r > 115) || (b>111 && b>r+14 && g>80))
                         light++;
-                    if (g < 130 && b < 119 && r < 176)
+                    else if (g < 130 && b < 119 && r < 176)
                         dark++;
                 }
 
@@ -801,10 +791,12 @@ partial class Garden : Form
     bool ClearTile(int dx, int dy)
     {
         Rect r;
-        if (!GetWindowRect(target, out r))
+        if (sampleFrame==null && !GetWindowRect(target, out r))
             return false;
         int margin = (int)Math.Ceiling(cell * .35);
-        return Math.Abs(dx) + margin < Math.Min(580, (r.r - r.l) / 2 - 360) && dy - margin > Math.Max(-309, 212 - (r.b - r.t) / 2) && dy + margin < Math.Min(290, (r.b - r.t) / 2 - 215) && !(dy + margin > 112 && Math.Abs(dx) < 246 + margin);
+        int half = Math.Min(580,(bagY-headerY+130)*8/9);
+        return Math.Abs(dx)+margin<half-30 && dy-margin>HeaderY+32 && dy+margin<bagY-worldY-10 &&
+            !(dy+margin>ActionY-107 && Math.Abs(dx)<246+margin);
     }
 
     bool VisibleTile(int x, int y)
@@ -820,7 +812,10 @@ partial class Garden : Form
         for (int step = 0; step <= width * height; step++)
         {
             Point here;
-            if (!Locate(out here) || !SetCenter() || (duo.Checked && Which() != plot))
+            int attempts=0;
+            while ((!Locate(out here) || !SetCenter() || (duo.Checked && Which()!=plot)) && ++attempts<7)
+                yield return 255;
+            if (attempts>=7)
             {
                 Stop("Не вижу грядку. Проверьте сетку.");
                 yield break;
@@ -834,9 +829,9 @@ partial class Garden : Form
                     if (done[col, row])
                         continue;
                     Point p = new Point(col, row);
-                    int dx = (int)Math.Round((col - here.X) * cell), dy = 27 + (int)Math.Round((row - here.Y) * cell);
+                    int dx = (int)Math.Round((col - here.X) * cell), dy = Foot + (int)Math.Round((row - here.Y) * cell);
                     int x = lastX + (int)((col + .5) * cell), y = lastY + (int)((row + .5) * cell);
-                    if (!VisibleTile(x, y) || !ClearTile(dx, dy) || (dy > 104 && Math.Abs(dx) < 246) || (Math.Abs(dx) < cell * .5 && dy < 27 && dy > 27 - cell * 1.6))
+                    if (!VisibleTile(x, y) || !ClearTile(dx, dy) || (Math.Abs(dx) < cell * .5 && dy < Foot && dy > Foot - cell * 1.6))
                     {
                         if (!known[col, row])
                             unseen++;
@@ -887,9 +882,9 @@ partial class Garden : Form
             yield break;
         }
 
-        int dx = (int)Math.Round((p.X - here.X) * cell), dy = 27 + (int)Math.Round((p.Y - here.Y) * cell);
+        int dx = (int)Math.Round((p.X - here.X) * cell), dy = Foot + (int)Math.Round((p.Y - here.Y) * cell);
         int x = lastX + (int)((p.X + .5) * cell), y = lastY + (int)((p.Y + .5) * cell);
-        if (!VisibleTile(x, y) || !Plant(pixels, frame.Width, x, y, cell) || !ClearTile(dx, dy) || (dy > 104 && Math.Abs(dx) < 246) || !Header() || !ClickAt(dx, dy))
+        if (!VisibleTile(x, y) || !Plant(pixels, frame.Width, x, y, cell) || !ClearTile(dx, dy) || !Header() || !ClickAt(dx, dy))
         {
             Stop("Цель закрыта. Проверьте грядку.");
             yield break;
@@ -914,7 +909,7 @@ partial class Garden : Form
     Garden()
     {
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        Text = "Sproutly 1.1.0";
+        Text = "Sproutly 1.1.1";
         Font = new Font("Segoe UI", 10);
         BackColor = fog;
         ForeColor = pine;
@@ -993,6 +988,7 @@ partial class Garden : Form
         Lang(false);
         b.Click += delegate
         {
+            requested=-1;
             Stop("Остановлено");
         };
         Controls.Add(b);
@@ -1004,8 +1000,9 @@ partial class Garden : Form
                 Tick();
                 GridTick();
             }
-            catch
+            catch (Exception ex)
             {
+                TraceRun(ex.ToString());
                 Stop("Ошибка ввода. Сбор остановлен.");
             }
         };
@@ -1017,8 +1014,8 @@ partial class Garden : Form
         {
             timer.Stop();
             Bind(false);
-            toast.Dispose();
             Stop("");
+            toast.Dispose();
             grid.Dispose();
             if (frame != null)
                 frame.Dispose();
@@ -1050,11 +1047,14 @@ partial class Garden : Form
     void Stop(string msg)
     {
         duo.Enabled = smart.Enabled = true;
+        bool notify = run != null && msg.Length>0 && msg!="Остановлено";
         selling = false;
         paused = false;
         Release();
         run = null;
-        Note = msg + (returned != "" && !msg.Contains("Продаж:") ? ". Возврат" + returned : "");
+        TraceRun("stop "+msg);
+        Note = msg + (returned != "" && !msg.Contains("Продаж:") ? " Возврат" + returned : "");
+        if (notify) Pop(kind>=5 ? "Plant" : "F"+(kind+6),msg,Translate(msg),0xffcb78);
         foreach (Control c in Controls)
             if (c is NumericUpDown)
                 c.Enabled = true;
@@ -1065,7 +1065,8 @@ partial class Garden : Form
     {
         var b = new Bitmap(harvestBox.Width, harvestBox.Height);
         using (var g = Graphics.FromImage(b))
-            g.CopyFromScreen(harvestBox.Location, Point.Empty, b.Size);
+            if (sampleFrame==null) g.CopyFromScreen(harvestBox.Location, Point.Empty, b.Size);
+            else g.DrawImageUnscaled(sampleFrame,-harvestBox.X,-harvestBox.Y);
         return b;
     }
 
@@ -1121,7 +1122,7 @@ partial class Garden : Form
     {
         if (!SetCenter())
             return false;
-        harvestBox = new Rectangle(center.X - 192, center.Y + 214, 384, 44);
+        harvestBox = new Rectangle(center.X - 192, center.Y + ActionY - 22, 384, 44);
         using (var b = ReadButton())
             return ValidateRare(b);
     }
@@ -1175,34 +1176,78 @@ partial class Garden : Form
         return false;
     }
 
+    bool[] BagMark()
+    {
+        if (!SetCenter()) return null;
+        var ink=new bool[33*15];
+        int n=0;
+        using (var b=Cut(301,bagY-worldY-23,33,15))
+            for(int y=0;y<15;y++)
+                for(int x=0;x<33;x++)
+                {
+                    Color c=b.GetPixel(x,y);
+                    if (c.R>=168 && c.G>=142 && (c.B>=125 || c.G-c.B>50))
+                    {
+                        ink[y*33+x]=true;
+                        n++;
+                    }
+                }
+        return n>=10 && n<220 ? ink : null;
+    }
+
+    static bool BagChanged(bool[] previous, bool[] next)
+    {
+        if(previous==null || next==null) return false;
+        int diff=0;
+        for(int i=0;i<previous.Length;i++) if (previous[i]!=next[i]) diff++;
+        return diff>=5;
+    }
+
     bool StillHarvest()
     {
         if (GetForegroundWindow() != target)
             return false;
         using (var b = ReadButton())
         {
-            if (Price(b))
-                return false;
-            return SameHarvest(b);
+            // The game animates the pressed label. Re-read the full text
+            // if it shrinks or moves, and always reject a currency icon.
+            bool same=SameHarvest(b) || ValidateRare(b);
+            if(!same) TraceRun("hold label changed");
+            return same;
         }
     }
 
     // English labels are shorter. Compare the actual text with the approved frame
     // instead of requiring ink in all four quarters of the button.
+    readonly bool[] currentInk=new bool[384*44];
     bool SameHarvest(Bitmap b)
     {
-        int before = 0, current = 0, shared = 0;
-        for (int y = 8; y <= 35; y++)
-            for (int x = 3; x < 381; x++)
+        if (Price(b)) return false;
+        int before=0, current=0;
+        for (int y=8; y<=35; y++)
+            for (int x=3; x<381; x++)
             {
-                bool was = harvestInk[y*384+x];
-                Color c = b.GetPixel(x, y);
-                bool now = whiteText ? LightInk(c) : DarkInk(c);
-                if (was) before++;
-                if (now) current++;
-                if (was && now) shared++;
+                int i=y*384+x;
+                Color c=b.GetPixel(x,y);
+                if (harvestInk[i]) before++;
+                currentInk[i]=whiteText ? LightInk(c) : DarkInk(c);
+                if (currentInk[i]) current++;
             }
-        return before >= 250 && shared * 100 >= 85 * Math.Max(before, current);
+        if (before<250 || current<250) return false;
+        // The text moves vertically when the button is depressed.
+        // Match one rigid translation, never a partial label or the price row.
+        for(int dy=-3;dy<=3;dy++)
+        {
+            int shared=0;
+            for(int y=8;y<=35;y++)
+                for(int x=3;x<381;x++)
+                    if(harvestInk[y*384+x] && currentInk[(y+dy)*384+x]) shared++;
+            if(shared*100>=85*Math.Max(before,current))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     bool Locate(out Point p)
@@ -1214,7 +1259,7 @@ partial class Garden : Form
             return false;
         if (gx < 0 || gx >= 10 || gy < 0 || gy >= 10)
             return false;
-        double dx = (r.r - r.l) / 2.0 + 216 - x - (gx + .5) * cell, dy = (r.b - r.t) / 2.0 + 27 - y - (gy + .5) * cell;
+        double dx = hudX - x - (gx + .5) * cell, dy = worldY + Foot - y - (gy + .5) * cell;
         if (Math.Abs(dx) > cell * .25 || Math.Abs(dy) > cell * .25)
             return false;
         p = new Point(gx, gy);
@@ -1232,7 +1277,7 @@ partial class Garden : Form
         for (int i = 0; i < 30; i++)
         {
             Point a, b;
-            if (!Locate(out a))
+            if (!Locate(out a) || (duo.Checked && Which()==0))
             {
                 tracking = false;
                 if (++misses >= 14)
@@ -1341,6 +1386,7 @@ partial class Garden : Form
         : smart.Checked ? Targets(pass) : Route((int)w.Value, (int)h.Value, (int)count.Value, false);
         foreach (byte k in keys)
         {
+            if (k==255) { yield return 100; continue; }
             if (mode == 2 && FullColor())
             {
                 foreach (int wait in Sell(expected))
@@ -1423,29 +1469,43 @@ partial class Garden : Form
 
                             if (rare)
                             {
-                                for (int trial = 0; trial < 3; trial++)
+                                bool confirmed=false;
+                                for (int trial=0; trial<2; trial++)
                                 {
                                     yield return 95;
-                                    if (!Rare() || GetForegroundWindow() != target || !StillHarvest())
-                                        break;
-                                    Note = "Удерживаю пробел на клетке " + cells;
-                                    held = 32;
-                                    Send(32, false);
-                                    sent++;
-                                    long until = clock.ElapsedMilliseconds + 4800;
-                                    while (clock.ElapsedMilliseconds < until)
+                                    if (!Rare() || FullColor()) break;
+                                    bool[] before=BagMark();
+                                    if (before==null || !StillHarvest()) break;
+                                    Note = "Удерживаю сбор" + (mode==2 ? " №"+Number(expected) : "");
+                                    held=32;
+                                    Send(32,false);
+                                    long began=clock.ElapsedMilliseconds;
+                                    while(clock.ElapsedMilliseconds-began<4800)
                                     {
-                                        yield return 35;
-                                        if (!StillHarvest())
-                                            break;
+                                        yield return 30;
+                                        if (!StillHarvest()) break;
                                     }
-
                                     Release();
-                                    yield return 470;
-                                    if (FullColor() || !Rare())
-                                        break;
+                                    TraceRun("hold ms "+(clock.ElapsedMilliseconds-began));
+                                    yield return 420;
+                                    for (int check=0;check<5;check++)
+                                    {
+                                        if (BagChanged(before,BagMark()))
+                                        {
+                                            confirmed=true;
+                                            sent++;
+                                            TraceRun("bag changed");
+                                            break;
+                                        }
+                                        yield return 140;
+                                    }
+                                    if (confirmed || FullColor() || !Rare()) break;
                                 }
-
+                                if (!confirmed && !FullColor())
+                                {
+                                    Stop("Сбор не подтверждён");
+                                    yield break;
+                                }
                                 continue;
                             }
                         }
@@ -1483,7 +1543,12 @@ partial class Garden : Form
                     }
                 }
 
-                yield return 2600;
+                yield return 1750;
+                for(int wait=0;wait<22;wait++)
+                {
+                    if (Ready() && ordinary.IsEmpty) break;
+                    yield return 220;
+                }
                 if (!Ready() || !ordinary.IsEmpty)
                 {
                     Stop("Проверьте журнал и снимок.");
@@ -1624,11 +1689,27 @@ partial class Garden : Form
         if (now != prevWindow)
         {
             prevWindow = now;
-            Bind(Discord(now));
-            pending = -1;
+            bool discord = Discord(now);
+            Bind(discord);
+            if (discord) lastDiscord = now;
+            if (!discord) pending = -1;
         }
 
         int action = pending;
+        if (requested >= 0)
+        {
+            if (now == lastDiscord && registered)
+            {
+                if(requested>=7) gridRequest=requested-7;
+                else action=requested;
+                requested = -1;
+            }
+            else if (clock.ElapsedMilliseconds > requestDeadline)
+            {
+                requested = -1;
+                Note = "Перейдите в приложение Discord.";
+            }
+        }
         pending = -1;
         for (int i = 0; i < 5; i++)
         {
@@ -1645,6 +1726,7 @@ partial class Garden : Form
             return;
         }
 
+        if (action >= 0) TraceRun("key="+action+" discord="+registered);
         if (action >= 0 && (registered || action >= 3 || run != null))
             NotifyKey(action);
         if (action == 4)
@@ -1695,7 +1777,7 @@ partial class Garden : Form
             {
                 if (run == null)
                     return;
-                Stop(kind >= 5 ? "Посажено семян " + planted : kind == 2 && smart.Checked && cells == 0 ? "Нет видимых растений. Скрыто " + unseen : kind == 2 ? String.Format("Клеток: {0}    Нажатий: {1}    Продаж: {2}", cells, sent, sales) + returned + (smart.Checked && unseen > 0 ? ". Скрыто " + unseen : "") : sent > 0 ? "Нажатие выполнено" : "Нет кнопки сбора");
+                Stop(kind==1 ? "Шаг вправо" : kind >= 5 ? "Посажено семян " + planted : kind == 2 && smart.Checked && cells == 0 ? "Нет видимых растений. Скрыто " + unseen : kind == 2 ? String.Format("Клеток: {0}    Нажатий: {1}    Продаж: {2}", cells, sent, sales) + returned + (smart.Checked && unseen > 0 ? ". Скрыто " + unseen : "") : sent > 0 ? "Нажатие выполнено" : "Нет кнопки сбора");
                 return;
             }
 
@@ -1703,8 +1785,7 @@ partial class Garden : Form
             return;
         }
 
-        if (action < 0)
-            return;
+        if (action < 0) return;
         target = GetForegroundWindow();
         uint pid;
         GetWindowThreadProcessId(target, out pid);
@@ -1723,6 +1804,7 @@ partial class Garden : Form
                 c.Enabled = false;
         if (action == 2)
         {
+            tracking=false;
             if (w.Value > 10 || h.Value > 10)
             {
                 Stop("Размер участка не больше 10x10.");
@@ -1742,8 +1824,20 @@ partial class Garden : Form
             Page(true);
         else if (action == 2)
             Page(false);
-        run = (action >= 5 ? Sow(action == 5) : Play(action)).GetEnumerator();
+        run = BeginAction(action).GetEnumerator();
         due = clock.ElapsedMilliseconds + 180;
+    }
+
+    IEnumerable<int> BeginAction(int action)
+    {
+        for(int i=0;i<5 && !SetCenter();i++) yield return 100;
+        if(!SetCenter())
+        {
+            Stop("Открой Magic Garden");
+            yield break;
+        }
+        foreach(int delayMs in action>=5 ? Sow(action==5) : Play(action))
+            yield return delayMs;
     }
 
     [STAThread]
@@ -1754,9 +1848,12 @@ partial class Garden : Form
         {
             for (int i = 113; i <= 121; i++)
                 GetAsyncKeyState(i);
+            if (args.Length == 2 && args[0] == "--inspect") return Inspect(args[1]);
             if (args.Length > 0 && args[0] == "--test")
             {
                 SafeCollect.templatesOnly = Array.IndexOf(args, "--templates-only") >= 0;
+                int layoutTest=TestLayout();
+                if (layoutTest!=0) return layoutTest;
                 for (int u = 0; u < 10; u++)
                     for (int v = 0; v < 10; v++)
                     {
@@ -1839,8 +1936,11 @@ partial class Garden : Form
                     canvas.DrawString("Hold to Harvest", font, Brushes.White, 120, 10);
                     if (!g.ValidateRare(b) || !g.SameHarvest(b))
                         return 57;
+                    canvas.Clear(Color.FromArgb(70, 145, 190));
+                    canvas.DrawString("Hold to Harvest", font, Brushes.White, 120, 13);
+                    if (!g.SameHarvest(b)) return 78;
                     canvas.FillEllipse(Brushes.DeepPink, 190, 30, 12, 12);
-                    if (g.ValidateRare(b))
+                    if (g.ValidateRare(b) || g.SameHarvest(b))
                         return 58;
                 }
 

@@ -16,7 +16,7 @@ partial class SafeCollect
         new[] { "Посадить", "Plant" },
         new[] { "Продать культуры", "Sell crops" },
         new[] { "Больше не унести", "Bag is full", "Bag full", "Can't carry any more", "Can't carry more", "Inventory full" },
-        new[] { "100" }
+        new[] { "100", "101" }
     };
 
     static string Normalize(string s)

@@ -20,24 +20,23 @@ partial class Garden
     {
         var b = new Bitmap(width, height);
         using (var g = Graphics.FromImage(b))
-            g.CopyFromScreen(center.X + dx, center.Y + dy, 0, 0, b.Size);
+            if (sampleFrame==null) g.CopyFromScreen(center.X + dx, center.Y + dy, 0, 0, b.Size);
+            else g.DrawImageUnscaled(sampleFrame,-center.X-dx,-center.Y-dy);
         return b;
     }
 
     bool SetCenter()
     {
+        if (sampleFrame!=null) return layoutValid;
         Rect r;
-        if (GetForegroundWindow() != target || !GetWindowRect(target, out r) || r.r - r.l < 1160 || r.b - r.t < 760)
-            return false;
-        center = new Point((r.l + r.r) / 2 + 216, (r.t + r.b) / 2);
-        return true;
+        return GetForegroundWindow()==target && GetWindowRect(target,out r) && ReadHud(r,false);
     }
 
     bool FullColor()
     {
         if (!SetCenter())
             return false;
-        using (var b = Cut(301, 276, 33, 15))
+        using (var b = Cut(301, bagY-worldY-23, 33, 15))
         {
             int n = 0, min = 33, max = 0;
             for (int y = 0; y < b.Height; y++)
@@ -52,18 +51,43 @@ partial class Garden
                     }
                 }
 
-            return n >= 38 && max - min >= 20;
+            if(n<25 || max-min<15) return false;
+            if(max-min>=20) return true;
+            return SafeCollect.ReadWhite(b,Prompt.Count) || OverflowDigits(b);
         }
+    }
+
+    // 101 is narrower than 100. Require three separate groups of yellow ink.
+    static bool OverflowDigits(Bitmap b)
+    {
+        int groups=0, width=0;
+        for(int x=0;x<b.Width;x++)
+        {
+            int ink=0;
+            for(int y=0;y<b.Height;y++)
+            {
+                Color c=b.GetPixel(x,y);
+                if(c.R>168 && c.G>142 && c.B<135 && c.G-c.B>50) ink++;
+            }
+            if(ink>=1) width++;
+            else if(width>0)
+            {
+                if(width<2 || width>8 || (groups!=1 && width>5)) return false;
+                groups++;
+                width=0;
+            }
+        }
+        return groups==3 && width==0;
     }
 
     bool Full()
     {
         if (!FullColor())
             return false;
-        using (var b = Cut(301, 276, 33, 15))
+        using (var b = Cut(301, bagY-worldY-23, 33, 15))
         {
             issue = "Счётчик";
-            if (SafeCollect.ReadWhite(b, Prompt.Count))
+            if (SafeCollect.ReadWhite(b, Prompt.Count) || OverflowDigits(b))
                 return true;
             int[] hits = new int[3];
             int matches = 0;
@@ -87,7 +111,7 @@ partial class Garden
                 return true;
         }
 
-        using (var b = Cut(-151, -290, 224, 29))
+        using (var b = Cut(-151, HeaderY+39, 224, 29))
         {
             return SafeCollect.ReadWhite(b, Prompt.FullBag);
         }
@@ -107,7 +131,7 @@ partial class Garden
 
     bool Header()
     {
-        using (var b = Cut(-50, -344, 236, 30))
+        using (var b = Cut(-50, HeaderY-15, 236, 30))
         {
             int red = 0, greenCount = 0;
             for (int x = 0; x < b.Width; x += 3)
@@ -126,7 +150,7 @@ partial class Garden
 
     bool Crops()
     {
-        using (var b = Cut(-122, 216, 198, 37))
+        using (var b = Cut(-122, ActionY-19, 198, 37))
         {
             int n = 0;
             for (int x = 0; x < b.Width; x += 4)
@@ -140,7 +164,9 @@ partial class Garden
             if (n < 270)
                 return false;
             issue = "Нет кнопки продажи";
-            return SafeCollect.ReadWhite(b, Prompt.SellCrops);
+            bool crops=SafeCollect.ReadWhite(b, Prompt.SellCrops);
+            TraceRun("sell crops label "+crops);
+            return crops;
         }
     }
 
@@ -151,10 +177,10 @@ partial class Garden
         yield return 140;
         Point a;
         issue = "Сумка";
-        bool ok = Locate(out a) && a == expected && (!duo.Checked || Which() == plot) && Full() && Header() && ClickAt(122, -329);
+        bool ok = Locate(out a) && a == expected && (!duo.Checked || Which() == plot) && Full() && Header() && ClickAt(122, HeaderY);
         if (ok)
         {
-            Note = "Продажа урожая. Клетка " + cells;
+            Note = "Продажа урожая. Клетка " + Number(expected);
             yield return 1150;
             tracking = false;
             ok = false;
@@ -164,7 +190,7 @@ partial class Garden
                 if (FullColor() && Header() && Crops())
                 {
                     yield return 100;
-                    ok = FullColor() && Header() && Crops() && ClickAt(-12, 236);
+                    ok = FullColor() && Header() && Crops() && ClickAt(-12, ActionY);
                     break;
                 }
 
@@ -177,11 +203,11 @@ partial class Garden
                 yield return 1400;
                 for (int i = 0; i < 10 && FullColor(); i++)
                     yield return 250;
-                ok = SetCenter() && !FullColor() && Header() && Crops() && ClickAt(1, -329);
+                ok = SetCenter() && !FullColor() && Header() && ClickAt(1, HeaderY);
                 if (ok)
                 {
                     sales++;
-                    Note = "Возвращаюсь на клетку " + cells;
+                    Note = "Возвращаюсь на клетку " + Number(expected);
                     yield return 1250;
                 }
             }
@@ -191,7 +217,7 @@ partial class Garden
         if (!ok)
         {
             paused = true;
-            Note = issue + ". В саду F8, клетка " + cells;
+            Note = issue + ". В саду F8, клетка " + Number(expected);
             yield return 0;
         }
 
