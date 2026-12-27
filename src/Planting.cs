@@ -45,7 +45,7 @@ partial class Garden
 
             if (mid < 25 || mid + 20 >= b.Height)
             {
-                issue = " • Нет кнопки";
+                issue = ". Нет кнопки";
                 return false;
             }
 
@@ -220,7 +220,7 @@ partial class Garden
                 }
             }
 
-            Note = "Посажено семян " + planted + "  •  " + (k + 1) + "/100";
+            Note = "Посажено семян " + planted + "    " + (k + 1) + "/100";
             if (!PlantButton(false))
             {
                 if (++miss >= 100)
@@ -245,7 +245,7 @@ partial class Garden
             planted++;
             if (single)
             {
-                Stop("Посажено семян " + planted + (mapped ? " • №" + Number(here) : ""));
+                Stop("Посажено семян " + planted + (mapped ? "    №" + Number(here) : ""));
                 yield break;
             }
 

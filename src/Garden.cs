@@ -571,7 +571,7 @@ partial class Garden : Form
                     {
                         cell = (dx + dy) / 2;
                         marking = false;
-                        Note = "Сетка настроена • шаг " + cell.ToString("0.0") + " пикс.";
+                        Note = "Шаг сетки " + cell.ToString("0.0") + " пикс.";
                     }
                     else
                         Note = "Укажите нижний правый угол грядки.";
@@ -656,7 +656,7 @@ partial class Garden : Form
 
     CheckBox smart = new Toggle
     {
-        Text = "F8 — пропускать пустые клетки и грядки",
+        Text = "Пропускать пустые клетки и грядки при сборе (F8)",
         AutoSize = true,
         Checked = true,
         Location = new Point(22, 59)
@@ -954,14 +954,14 @@ partial class Garden : Form
         int begin = Controls.Count;
         Caption("МАРШРУТ", "ROUTE", 54, 113, 197, 10, true, paper, pine);
         duo.BackColor = smart.BackColor = paper;
-        Place(duo, 35, 141, 235, 26, "Оба поля  ·  10 × 10", "Both fields  ·  10 × 10");
+        Place(duo, 35, 141, 235, 26, "Оба поля (10x10)", "Both fields (10x10)");
         Place(smart, 303, 141, 243, 26, "Пропускать пустые клетки", "Skip empty tiles");
-        Caption("Автофото  •  При 100/100 продаётся только урожай", "Auto photo  •  Only crops are sold when the bag reaches 100/100", 32, 172, 509, 9, false, paper, C(0x815b39));
+        Caption("Автофото включено. При 100/100 продаётся только урожай.", "Auto photo is on. At 100/100, only crops are sold.", 32, 172, 509, 9, false, paper, C(0x815b39));
         Caption("НАСТРОЙКИ ПОЛЯ", "FIELD SETTINGS", 54, 228, 197, 10, true, paper, pine);
         w = Input("Столбцы", "Columns", 32, 258, 1, 10, 10);
         h = Input("Ряды", "Rows", 303, 258, 1, 10, 10);
-        hold = Input("Удержание шага, мс", "Key hold, ms", 32, 292, 15, 500, 55);
-        delay = Input("Пауза шага, мс", "Step delay, ms", 303, 292, 50, 3000, 135);
+        hold = Input("Время шага, мс", "Key hold, ms", 32, 292, 15, 500, 55);
+        delay = Input("Пауза, мс", "Step delay, ms", 303, 292, 50, 3000, 135);
         count = Input("Нажатий на клетку", "Actions per tile", 32, 326, 1, 30, 15);
         repeat = Input("Повтор, с (0 выкл.)", "Repeat, s (0 off)", 303, 326, 0, 3600, 0);
         Caption("КЛАВИШИ В DISCORD", "DISCORD SHORTCUTS", 54, 382, 197, 10, true, paper, pine);
@@ -970,7 +970,7 @@ partial class Garden : Form
         Key(2, "Выход", "Quit");
         Key(3, "Сетка", "Grid");
         Key(4, "Найти сетку", "Find grid");
-        Key(5, "Сбор одного", "Pick one");
+        Key(5, "Собрать плод", "Pick one");
         Key(6, "Верхний левый", "Top left");
         Key(7, "Нижний правый", "Bottom right");
         Key(8, "Шаг вправо", "Step right");
@@ -989,7 +989,7 @@ partial class Garden : Form
         Controls.Add(status);
         var b = Btn("Остановить", "Stop", 396, 548, 159, 46);
         ((Candy)b).tone = 2;
-        Note = "Ожидание. Нажмите F8 в окне Discord.";
+        Note = "Для сбора нажми F8 в Discord.";
         Lang(false);
         b.Click += delegate
         {
@@ -1054,7 +1054,7 @@ partial class Garden : Form
         paused = false;
         Release();
         run = null;
-        Note = msg + (returned != "" && !msg.Contains("Продаж:") ? " • Возврат" + returned : "");
+        Note = msg + (returned != "" && !msg.Contains("Продаж:") ? ". Возврат" + returned : "");
         foreach (Control c in Controls)
             if (c is NumericUpDown)
                 c.Enabled = true;
@@ -1291,7 +1291,7 @@ partial class Garden : Form
     {
         if (mode == 2 && !smart.Checked)
         {
-            Note = "Перехожу на клетку №1…";
+            Note = "Иду на первую клетку";
             tracking = false;
             foreach (int wait in GoTo(Point.Empty))
                 yield return wait;
@@ -1339,7 +1339,7 @@ partial class Garden : Form
 
             if (k == 0)
             {
-                Note = "К растению №" + Number(goal);
+                Note = "Иду к растению №" + Number(goal);
                 foreach (int ms in Travel(goal))
                     yield return ms;
                 if (run == null)
@@ -1352,7 +1352,7 @@ partial class Garden : Form
 
             retryCell:
                 if (k == 32 && mode == 2)
-                    Note = String.Format("Поле {0}    •    Клетка {1} из {2}", plot, smart.Checked ? Number(expected) : 1 + spaces / (int)count.Value, smart.Checked ? 100 : (int)(w.Value * h.Value));
+                    Note = String.Format("Поле {0}, Клетка {1} из {2}", plot, smart.Checked ? Number(expected) : 1 + spaces / (int)count.Value, smart.Checked ? 100 : (int)(w.Value * h.Value));
             if (k == 32)
             {
                 if (mode == 2)
@@ -1377,7 +1377,7 @@ partial class Garden : Form
                         if (FindPhoto(false))
                         {
                             afterPhoto = true;
-                            Note = "Автофото: открываю камеру…";
+                            Note = "Открываю камеру";
                             yield return 1450;
                             if (!FindPhoto(true))
                             {
@@ -1389,7 +1389,7 @@ partial class Garden : Form
                                 }
                             }
 
-                            Note = "Автофото: проверяю снимок…";
+                            Note = "Проверяю снимок";
                             yield return 2400;
                             gold = false;
                             if (!Ready() && FindPhoto(false))
@@ -1415,7 +1415,7 @@ partial class Garden : Form
                                     yield return 95;
                                     if (!Rare() || GetForegroundWindow() != target || !StillHarvest())
                                         break;
-                                    Note = "Удерживаю до сбора • клетка " + cells;
+                                    Note = "Удерживаю пробел на клетке " + cells;
                                     held = 32;
                                     Send(32, false);
                                     sent++;
@@ -1458,7 +1458,7 @@ partial class Garden : Form
                 yield break;
             if (k == 32 && OrdinaryCamera())
             {
-                Note = "Автофото нового плода…";
+                Note = "Фотографирую новый плод";
                 yield return 1450;
                 if (!FindPhoto(true))
                 {
@@ -1535,7 +1535,7 @@ partial class Garden : Form
                 {
                     limits++;
                     paused = true;
-                    Note = "Проверьте сумку • Клетка " + cells + " • F8 далее";
+                    Note = "Проверьте сумку. Клетка " + cells + ". F8 далее";
                     yield return 0;
                     foreach (int wait in GoTo(expected))
                         yield return wait;
@@ -1682,7 +1682,7 @@ partial class Garden : Form
             {
                 if (run == null)
                     return;
-                Stop(kind >= 5 ? "Посажено семян " + planted : kind == 2 && smart.Checked && cells == 0 ? "Нет видимых растений • Скрыто " + unseen : kind == 2 ? String.Format("Клеток: {0}    Нажатий: {1}    Продаж: {2}", cells, sent, sales) + returned + (smart.Checked && unseen > 0 ? " • Скрыто " + unseen : "") : sent > 0 ? "Нажатие выполнено" : "Нет кнопки сбора");
+                Stop(kind >= 5 ? "Посажено семян " + planted : kind == 2 && smart.Checked && cells == 0 ? "Нет видимых растений. Скрыто " + unseen : kind == 2 ? String.Format("Клеток: {0}    Нажатий: {1}    Продаж: {2}", cells, sent, sales) + returned + (smart.Checked && unseen > 0 ? ". Скрыто " + unseen : "") : sent > 0 ? "Нажатие выполнено" : "Нет кнопки сбора");
                 return;
             }
 
@@ -1712,7 +1712,7 @@ partial class Garden : Form
         {
             if (w.Value > 10 || h.Value > 10)
             {
-                Stop("Размер участка не больше 10 × 10.");
+                Stop("Размер участка не больше 10x10.");
                 return;
             }
 
@@ -1721,7 +1721,7 @@ partial class Garden : Form
         }
 
         duo.Enabled = smart.Enabled = false;
-        Note = "Запуск…";
+        Note = "Запуск";
         returned = "";
         sales = 0;
         kind = action;

@@ -127,7 +127,7 @@ partial class Garden
         }
 
         if (id == 0)
-            Pop("F6", "Сбор одного", "Pick one");
+            Pop("F6", "Собрать плод", "Pick one");
         if (id == 1)
             Pop("F7", "Шаг вправо", "Step right");
         if (id == 2)

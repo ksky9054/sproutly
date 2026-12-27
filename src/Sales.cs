@@ -157,7 +157,7 @@ partial class Garden
         bool ok = Locate(out a) && a == expected && (!duo.Checked || Which() == plot) && Full() && Header() && ClickAt(122, -329);
         if (ok)
         {
-            Note = "Продажа урожая • клетка " + cells;
+            Note = "Продажа урожая. Клетка " + cells;
             yield return 1150;
             tracking = false;
             ok = false;
@@ -194,7 +194,7 @@ partial class Garden
         if (!ok)
         {
             paused = true;
-            Note = issue + " • В саду F8, клетка " + cells;
+            Note = issue + ". В саду F8, клетка " + cells;
             yield return 0;
         }
 

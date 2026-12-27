@@ -1,57 +1,83 @@
-<div align="center">
-<img src="assets/sproutly.png" width="104" alt="Sproutly">
-<h1>Sproutly</h1>
-<p>Plant seeds and harvest crops in Magic Garden on Discord.</p>
-<p><strong>Windows x64 · v1.0.0 · MIT</strong></p>
-<a href="#русский">Русский</a> · <a href="https://github.com/ksky9054/sproutly/releases">Releases</a>
-</div>
+<img src="assets/sproutly.png" width="80" alt="Sproutly">
 
-## English
+# Sproutly
 
-Sproutly is an unofficial Windows desktop helper. It reads visible game controls using local screen capture and Windows OCR, then sends keystrokes and mouse clicks to Discord. It includes a tracking grid, hotkey notifications and separate harvesting and planting modes.
-
-<img src="assets/harvest-en.png" width="49%" alt="Harvest settings"> <img src="assets/plant-en.png" width="49%" alt="Planting settings">
-
-### First run
-
-1. Close any previous version with **F10**. Launch **Sproutly.exe** and open Magic Garden in desktop Discord. Keep Discord focused, the game unobstructed and chat unfocused.
-2. Use **Russian in the game** and install Russian Windows OCR. The RU / EN switch changes the helper interface. The reference layout is a maximized 1920 × 1080 desktop at 100% scaling. Other layouts can shift the controls.
-3. Stand on a plot, press **F2** and check the grid. Try **F6** on one ripe crop first. **F8** starts the route. Disable both fields for a single plot. Smart mode can miss occluded plants.
-4. To plant, stand on an empty tile and select seeds until **Посадить** appears. Set a limit on the Planting tab. **Ctrl + F6** plants once. **Ctrl + F8** attempts empty tiles on the current plot with the selected seed.
-
-**Before starting** · Harvest mode can photograph new crops and automatically sell crops at 100/100. Sales cannot be undone. The helper checks for the crop sale button and rejects recognized paid growth prompts. Recognition can fail, so supervise it and press **F9** to stop. Use only where automation is allowed.
-
-| Keys | Action | Действие |
-| --- | --- | --- |
-| F2 / F5 | Toggle grid / refresh | Сетка / обновить |
-| F3 / F4 | Mark upper left / lower right | Отметить левый верхний / правый нижний угол |
-| F6 / F7 | Pick one / move right | Собрать один плод / шаг вправо |
-| F8 | Start or resume harvesting | Начать или продолжить сбор |
-| Ctrl + F6 / Ctrl + F8 | Plant one / auto plant | Посадить одно семя / автопосадка |
-| F9 / Esc | Stop | Остановить |
-| F10 | Quit | Выход |
+[English](#english) | [Русский](#русский) | [Releases](https://github.com/ksky9054/sproutly/releases)
 
 ## Русский
 
-Sproutly — неофициальный помощник для Magic Garden в настольном Discord. Программа распознаёт элементы игры на экране с помощью Windows OCR, перемещает мышь и нажимает клавиши. Обработка выполняется локально.
+Sproutly собирает урожай и сажает семена в Magic Garden в настольном Discord для Windows. Программа читает подсказки на экране через Windows OCR и управляет мышью и клавиатурой. Распознавание работает на компьютере.
 
 <img src="assets/harvest-ru.png" width="49%" alt="Настройки сбора"> <img src="assets/plant-ru.png" width="49%" alt="Настройки посадки">
 
-1. Закрой предыдущую версию через **F10** и запусти **Sproutly.exe**. Открой игру на русском языке. Для распознавания нужен русский OCR Windows. Переключатель RU / EN меняет язык помощника.
-2. Разверни Discord, оставь игровое окно активным и выйди из поля ввода чата. Программа рассчитана на 1920 × 1080 при масштабе 100%. При другой разметке кнопки могут сместиться.
-3. Встань на грядку. Проверь сетку через **F2** и сбор одного плода через **F6**. Нажми **F8** для обхода. Для одного поля отключи «Оба поля». Скрытые растения могут пропускаться.
-4. Для посадки выбери семена на пустой клетке. Когда появится «Посадить», нажми **Ctrl + F6** для одного семени или **Ctrl + F8** для текущего поля. Лимит задаётся на вкладке «Посадка».
+### Первый запуск
 
-**Важно** · При сборе программа может делать снимки для журнала и автоматически продавать урожай при 100/100. Продажу нельзя отменить. Программа проверяет кнопку продажи культур и отбрасывает распознанные предложения платного роста. Распознавание может ошибаться. Следи за игрой и нажми **F9** для остановки. Используй программу только там, где разрешена автоматизация.
+1. Закрой старую версию клавишей F10 и запусти `Sproutly.exe`.
+2. В Magic Garden выбери русский язык. Для чтения подсказок нужен русский пакет распознавания текста Windows. Переключатель RU/EN меняет только язык Sproutly.
+3. Разверни Discord и щёлкни по игре, чтобы клавиши не срабатывали в чате. Оставь поле и кнопки игры на виду. При разрешении, отличном от 1920x1080, или масштабе, отличном от 100%, сетка может сместиться.
 
-## Build / Сборка
+### Сбор
 
-Windows x64, PowerShell, .NET Framework 4.8 Developer Pack and Russian Windows OCR are required. Run from the repository root. Для сборки запусти из корня проекта в PowerShell.
+Встань на грядку и нажми F2. Если сетка не совпадает с клетками, нажми F5. Попробуй собрать один спелый плод клавишей F6. Чтобы пройти всё поле, нажми F8. Для сбора на одной грядке сними галочку «Оба поля».
+
+Sproutly фотографирует новые плоды для журнала. Когда сумка заполняется до 100/100, программа ищет кнопку продажи урожая. **Продажу нельзя отменить.** Если программа распознаёт предложение ускорить рост за игровую валюту, она пропускает его. Распознавание может ошибиться. Следи за игрой и нажми F9 или Esc, если что-то пошло не так.
+
+### Посадка
+
+Встань на свободную клетку и выбери семена в сумке. На вкладке «Посадка» задай лимит семян. Когда в игре появится кнопка «Посадить», нажми Ctrl + F6 для одной клетки или Ctrl + F8 для свободных клеток текущего поля.
+
+Если растение закрыто персонажем, программа может его пропустить. Сбор радужных плодов и посадку нескольких семян подряд ещё нужно проверить в игре. Используй Sproutly только там, где разрешена автоматизация.
+
+## English
+
+Sproutly harvests crops and plants seeds in Magic Garden on the Discord desktop app for Windows. It reads game prompts locally with Windows OCR and sends keystrokes and mouse clicks to Discord.
+
+<img src="assets/harvest-en.png" width="49%" alt="Harvest settings"> <img src="assets/plant-en.png" width="49%" alt="Planting settings">
+
+### Getting started
+
+1. Press F10 to close any older version, then run `Sproutly.exe`.
+2. Set Magic Garden to Russian and install Russian text recognition for Windows. The RU/EN switch only changes the language of Sproutly.
+3. Maximize Discord and click inside the game to move focus away from chat. Keep the field and controls visible. Check the grid carefully if your display differs from 1920x1080 at 100% scaling.
+
+### Harvesting
+
+Stand on the field and press F2. If the grid is off, press F5 to realign it. Try F6 on one ripe crop before pressing F8 to start a run. Uncheck **Both fields** to stay on one field.
+
+Sproutly takes photos of new crops for the journal. When the bag reaches 100/100, it looks for the button to sell crops. **Sales are final.** Sproutly skips paid growth prompts it recognizes. It can misread a prompt, so watch the game and press F9 or Esc to stop.
+
+### Planting
+
+Stand on an empty tile and select seeds in the bag. Set the seed limit on the Planting tab. When the game shows «Посадить», press Ctrl + F6 to plant once or Ctrl + F8 to plant on empty tiles in the current field.
+
+Sproutly can miss crops hidden behind your character. Rainbow harvesting and planting several seeds in a row still need testing in the game. Only use Sproutly where automation is allowed.
+
+## Клавиши / Hotkeys
+
+| Клавиша | Действие | Action |
+| --- | --- | --- |
+| F2 | Показать или скрыть сетку | Toggle grid |
+| F3 | Отметить левый верхний угол | Mark top left corner |
+| F4 | Отметить правый нижний угол | Mark bottom right corner |
+| F5 | Найти сетку заново | Realign grid |
+| F6 | Собрать один плод | Pick one crop |
+| F7 | Шаг вправо | Move right |
+| F8 | Начать или продолжить сбор | Start or resume harvesting |
+| Ctrl + F6 | Посадить одно семя | Plant one seed |
+| Ctrl + F8 | Засеять свободные клетки | Plant on empty tiles |
+| F9 / Esc | Остановить | Stop |
+| F10 | Закрыть программу | Quit |
+
+## Сборка / Build
+
+Для сборки нужны Windows x64, PowerShell, .NET Framework 4.8 Developer Pack и русский пакет OCR. Запусти команду из корня проекта. Она соберёт `bin/Sproutly.exe` и проверит сетку, маршрут и распознавание текста на тестовых данных. Для обновления скриншотов замени `-Test` на `-Preview`.
+
+On Windows x64 with the .NET Framework 4.8 Developer Pack and Russian OCR installed, run this command in PowerShell from the project root. It builds `bin/Sproutly.exe` and tests grid detection, routing and OCR on sample data. Use `-Preview` instead of `-Test` to update the screenshots.
 
 ```powershell
 .\build.ps1 -Test
 ```
 
-The executable is written to `bin/Sproutly.exe`. Use `-Preview` to refresh interface images. Tests cover synthetic grid, route and OCR cases. Live gameplay depends on the current UI. Multi-seed planting and rainbow harvesting still need full in-game verification.
+[MIT License](LICENSE)
 
-[MIT](LICENSE) · Independent project, unaffiliated with Discord or Magic Garden.
+Sproutly is an independent project. It is not affiliated with Discord or Magic Garden.
