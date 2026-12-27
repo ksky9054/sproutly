@@ -62,9 +62,8 @@ partial class Garden
             return false;
         using (var b = Cut(301, 276, 33, 15))
         {
-            string s = SafeCollect.ReadWhite(b, true);
-            issue = "Счётчик «" + s + "»";
-            if (s == "100")
+            issue = "Счётчик";
+            if (SafeCollect.ReadWhite(b, Prompt.Count))
                 return true;
             int[] hits = new int[3];
             int matches = 0;
@@ -90,8 +89,7 @@ partial class Garden
 
         using (var b = Cut(-151, -290, 224, 29))
         {
-            string s = SafeCollect.ReadWhite(b, false);
-            return s.StartsWith("большенеунести");
+            return SafeCollect.ReadWhite(b, Prompt.FullBag);
         }
     }
 
@@ -141,9 +139,8 @@ partial class Garden
 
             if (n < 270)
                 return false;
-            string s = SafeCollect.ReadWhite(b, false);
-            issue = "Кнопка «" + s + "»";
-            return s == "продатькультуры";
+            issue = "Нет кнопки продажи";
+            return SafeCollect.ReadWhite(b, Prompt.SellCrops);
         }
     }
 

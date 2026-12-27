@@ -436,7 +436,7 @@ partial class Garden
         Caption("Без покупки семян, продажи или ускорения роста", "No buying, selling or boosting", 34, 169, 494, 10, false, paper, pine);
         Caption("ПОРЯДОК ПОСАДКИ", "PLANTING STEPS", 54, 228, 197, 10, true, paper, pine);
         Caption("1. Встань на пустую клетку и выбери семена в сумке.", "1. Stand on an empty tile and select seeds in the bag.", 34, 258, 506, 10, false, paper, pine);
-        Caption("2. Когда появится «Посадить», нажми Ctrl + F8.", "2. When «Посадить» appears, press Ctrl + F8.", 34, 289, 506, 10, false, paper, pine);
+        Caption("2. Когда появится кнопка посадки, нажми Ctrl + F8.", "2. Press Ctrl + F8 when the plant button appears.", 34, 289, 506, 10, false, paper, pine);
         seedLimit = Input("Лимит семян", "Seed limit", 32, 326, 1, 100, 10);
         Caption("За один запуск", "Per run", 304, 326, 204, 9, true, paper, pine);
         Caption("КЛАВИШИ ПОСАДКИ", "PLANTING KEYS", 54, 382, 197, 10, true, paper, pine);

@@ -914,7 +914,7 @@ partial class Garden : Form
     Garden()
     {
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        Text = "Sproutly 1.0.0";
+        Text = "Sproutly 1.1.0";
         Font = new Font("Segoe UI", 10);
         BackColor = fog;
         ForeColor = pine;
@@ -1116,6 +1116,7 @@ partial class Garden : Form
     }
 
     bool whiteText;
+    readonly bool[] harvestInk = new bool[384 * 44];
     bool Rare()
     {
         if (!SetCenter())
@@ -1160,6 +1161,12 @@ partial class Garden : Form
                 if (SafeCollect.Approved(mask))
                 {
                     whiteText = mode == 1;
+                    for (int y = 8; y <= 35; y++)
+                        for (int x = 3; x < 381; x++)
+                        {
+                            Color c = b.GetPixel(x, y);
+                            harvestInk[y*384+x] = whiteText ? LightInk(c) : DarkInk(c);
+                        }
                     return true;
                 }
             }
@@ -1176,20 +1183,26 @@ partial class Garden : Form
         {
             if (Price(b))
                 return false;
-            int[] hits = new int[4];
-            for (int y = 11; y < 36; y++)
-                for (int x = 8; x < 376; x += 2)
-                {
-                    Color c = b.GetPixel(x, y);
-                    if (whiteText ? LightInk(c) : DarkInk(c))
-                        hits[x / 96]++;
-                }
-
-            foreach (int n in hits)
-                if (n < 48 || n > 850)
-                    return false;
-            return true;
+            return SameHarvest(b);
         }
+    }
+
+    // English labels are shorter. Compare the actual text with the approved frame
+    // instead of requiring ink in all four quarters of the button.
+    bool SameHarvest(Bitmap b)
+    {
+        int before = 0, current = 0, shared = 0;
+        for (int y = 8; y <= 35; y++)
+            for (int x = 3; x < 381; x++)
+            {
+                bool was = harvestInk[y*384+x];
+                Color c = b.GetPixel(x, y);
+                bool now = whiteText ? LightInk(c) : DarkInk(c);
+                if (was) before++;
+                if (now) current++;
+                if (was && now) shared++;
+            }
+        return before >= 250 && shared * 100 >= 85 * Math.Max(before, current);
     }
 
     bool Locate(out Point p)
@@ -1743,6 +1756,7 @@ partial class Garden : Form
                 GetAsyncKeyState(i);
             if (args.Length > 0 && args[0] == "--test")
             {
+                SafeCollect.templatesOnly = Array.IndexOf(args, "--templates-only") >= 0;
                 for (int u = 0; u < 10; u++)
                     for (int v = 0; v < 10; v++)
                     {
@@ -1813,6 +1827,21 @@ partial class Garden : Form
                     canvas.DrawString("Удерживайте, чтобы вырастить", font, Brushes.Black, 15, 0);
                     if (g.ValidateRare(b))
                         return 54;
+                    canvas.Clear(Color.Gold);
+                    canvas.DrawString("Hold to Harvest", font, Brushes.Black, 120, 10);
+                    if (!g.ValidateRare(b) || !g.SameHarvest(b))
+                        return 55;
+                    canvas.Clear(Color.Gold);
+                    canvas.DrawString("Hold to Grow", font, Brushes.Black, 120, 10);
+                    if (g.SameHarvest(b) || g.ValidateRare(b))
+                        return 56;
+                    canvas.Clear(Color.FromArgb(70, 145, 190));
+                    canvas.DrawString("Hold to Harvest", font, Brushes.White, 120, 10);
+                    if (!g.ValidateRare(b) || !g.SameHarvest(b))
+                        return 57;
+                    canvas.FillEllipse(Brushes.DeepPink, 190, 30, 12, 12);
+                    if (g.ValidateRare(b))
+                        return 58;
                 }
 
                 if (args.Length == 2 && args[1] == "--preview")

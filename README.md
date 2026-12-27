@@ -6,14 +6,14 @@
 
 ## Русский
 
-Sproutly собирает урожай и сажает семена в Magic Garden в настольном Discord для Windows. Программа читает подсказки на экране через Windows OCR и управляет мышью и клавиатурой. Распознавание работает на компьютере.
+Sproutly собирает урожай и сажает семена в Magic Garden в настольном Discord для Windows. Программа читает подсказки на экране и управляет мышью и клавиатурой. Распознавание работает на компьютере.
 
 <img src="assets/harvest-ru.png" width="49%" alt="Настройки сбора"> <img src="assets/plant-ru.png" width="49%" alt="Настройки посадки">
 
 ### Первый запуск
 
 1. Закрой старую версию клавишей F10 и запусти `Sproutly.exe`.
-2. В Magic Garden выбери русский язык. Для чтения подсказок нужен русский пакет распознавания текста Windows. Переключатель RU/EN меняет только язык Sproutly.
+2. Играй на русском или английском. Sproutly распознаёт язык каждой кнопки. Язык меню можно выбрать отдельно через RU/EN.
 3. Разверни Discord и щёлкни по игре, чтобы клавиши не срабатывали в чате. Оставь поле и кнопки игры на виду. При разрешении, отличном от 1920x1080, или масштабе, отличном от 100%, сетка может сместиться.
 
 ### Сбор
@@ -24,20 +24,26 @@ Sproutly фотографирует новые плоды для журнала.
 
 ### Посадка
 
-Встань на свободную клетку и выбери семена в сумке. На вкладке «Посадка» задай лимит семян. Когда в игре появится кнопка «Посадить», нажми Ctrl + F6 для одной клетки или Ctrl + F8 для свободных клеток текущего поля.
+Встань на свободную клетку и выбери семена в сумке. На вкладке «Посадка» задай лимит семян. Когда в игре появится кнопка «Посадить» или «Plant», нажми Ctrl + F6 для одной клетки или Ctrl + F8 для свободных клеток текущего поля.
+
+### Как распознаются кнопки
+
+С версии 1.1.0 Sproutly сравнивает надписи со встроенными образцами. Для этого языковые пакеты не нужны. Если образец не подошёл, программа пробует доступные в Windows модули OCR для русского и английского языков. Если кнопка посадки, продажи урожая или сбора с удержанием не распознана, Sproutly не нажмёт её.
+
+Английские надписи проверены на тестовых изображениях. В игре текст и расположение кнопок могут отличаться. Перед автопосадкой попробуй посадить одно семя через Ctrl + F6.
 
 Если растение закрыто персонажем, программа может его пропустить. Сбор радужных плодов и посадку нескольких семян подряд ещё нужно проверить в игре. Используй Sproutly только там, где разрешена автоматизация.
 
 ## English
 
-Sproutly harvests crops and plants seeds in Magic Garden on the Discord desktop app for Windows. It reads game prompts locally with Windows OCR and sends keystrokes and mouse clicks to Discord.
+Sproutly harvests crops and plants seeds in Magic Garden on the Discord desktop app for Windows. It reads game prompts locally and sends keystrokes and mouse clicks to Discord.
 
 <img src="assets/harvest-en.png" width="49%" alt="Harvest settings"> <img src="assets/plant-en.png" width="49%" alt="Planting settings">
 
 ### Getting started
 
 1. Press F10 to close any older version, then run `Sproutly.exe`.
-2. Set Magic Garden to Russian and install Russian text recognition for Windows. The RU/EN switch only changes the language of Sproutly.
+2. Play in English or Russian. Sproutly detects the language of each prompt. Choose either language for the app menu using RU/EN.
 3. Maximize Discord and click inside the game to move focus away from chat. Keep the field and controls visible. Check the grid carefully if your display differs from 1920x1080 at 100% scaling.
 
 ### Harvesting
@@ -48,7 +54,13 @@ Sproutly takes photos of new crops for the journal. When the bag reaches 100/100
 
 ### Planting
 
-Stand on an empty tile and select seeds in the bag. Set the seed limit on the Planting tab. When the game shows «Посадить», press Ctrl + F6 to plant once or Ctrl + F8 to plant on empty tiles in the current field.
+Stand on an empty tile and select seeds in the bag. Set the seed limit on the Planting tab. When the game shows Plant or «Посадить», press Ctrl + F6 to plant once or Ctrl + F8 to plant on empty tiles in the current field.
+
+### How button recognition works
+
+Starting with 1.1.0, Sproutly checks button text against built-in samples. These work without language packs. If there is no match, Sproutly tries any English and Russian OCR engines already installed in Windows. If it cannot identify the plant, sell crops or hold-to-harvest prompt, it skips that action.
+
+English prompts have been tested on sample images. Button text and placement may differ in the game. Try planting one seed with Ctrl + F6 before starting a full run.
 
 Sproutly can miss crops hidden behind your character. Rainbow harvesting and planting several seeds in a row still need testing in the game. Only use Sproutly where automation is allowed.
 
@@ -70,9 +82,9 @@ Sproutly can miss crops hidden behind your character. Rainbow harvesting and pla
 
 ## Сборка / Build
 
-Для сборки нужны Windows x64, PowerShell, .NET Framework 4.8 Developer Pack и русский пакет OCR. Запусти команду из корня проекта. Она соберёт `bin/Sproutly.exe` и проверит сетку, маршрут и распознавание текста на тестовых данных. Для обновления скриншотов замени `-Test` на `-Preview`.
+Для сборки нужны Windows x64, PowerShell и .NET Framework 4.8 Developer Pack. Запусти команду из корня проекта. Она соберёт `bin/Sproutly.exe` и проверит сетку, маршрут и распознавание текста на тестовых данных в обычном режиме и без OCR Windows. Для обновления скриншотов замени `-Test` на `-Preview`.
 
-On Windows x64 with the .NET Framework 4.8 Developer Pack and Russian OCR installed, run this command in PowerShell from the project root. It builds `bin/Sproutly.exe` and tests grid detection, routing and OCR on sample data. Use `-Preview` instead of `-Test` to update the screenshots.
+On Windows x64 with the .NET Framework 4.8 Developer Pack installed, run this command in PowerShell from the project root. It builds `bin/Sproutly.exe` and tests grid detection, routing and prompt recognition on sample data, then repeats the tests with Windows OCR disabled. Use `-Preview` instead of `-Test` to update the screenshots.
 
 ```powershell
 .\build.ps1 -Test

@@ -51,10 +51,9 @@ partial class Garden
 
             using (var t = b.Clone(new Rectangle(26, mid - 17, 104, 34), b.PixelFormat))
             {
-                string word = SafeCollect.ReadWhite(t, false);
-                if (word != "посадить")
+                if (!SafeCollect.ReadWhite(t, Prompt.Plant))
                 {
-                    issue = " [" + word + "]";
+                    issue = ". Нет кнопки";
                     return false;
                 }
             }

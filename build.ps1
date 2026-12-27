@@ -13,6 +13,8 @@ try {
         $options = if ($Preview) {'--test --preview'} else {'--test'}
         $p = Start-Process -FilePath "$PSScriptRoot\bin\Sproutly.exe" -ArgumentList $options -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -Wait -PassThru
         if ($p.ExitCode) { throw "Test failed ($($p.ExitCode))" }
-        Write-Output 'Tests passed'
+        $offline = Start-Process -FilePath "$PSScriptRoot\bin\Sproutly.exe" -ArgumentList '--test --templates-only' -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -Wait -PassThru
+        if ($offline.ExitCode) { throw "Template test failed ($($offline.ExitCode))" }
+        Write-Output 'Tests passed with normal recognition and with Windows OCR disabled'
     }
 } finally { Pop-Location }
